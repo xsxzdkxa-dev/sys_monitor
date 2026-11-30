@@ -52,6 +52,28 @@ def get_disk_usage(path: str = "/"):
         "used_pct": round(used_pct, 1),
     }
 
+
+def check_host(host: str = "1.1.1.1", port: int = 53, timeout: float = 1.5) -> dict:
+    start = time.perf_counter()
+    try:
+        conn = socket.create_connection((host, port), timeout=timeout)
+        conn.close()
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        return {
+            "host": host,
+            "port": port,
+            "reachable": True,
+            "latency_ms": round(elapsed_ms, 1),
+        }
+    except OSError:
+        return {
+            "host": host,
+            "port": port,
+            "reachable": False,
+            "latency_ms": None,
+        }
+
 if __name__ == "__main__":
     print(get_memory_info())
     print(get_disk_usage("/"))
+    print(check_host())
