@@ -73,7 +73,34 @@ def check_host(host: str = "1.1.1.1", port: int = 53, timeout: float = 1.5) -> d
             "latency_ms": None,
         }
 
+def __read_cpu_times() -> tuple[int, int]:
+    with open("/proc/stat", "r", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("cpu "):
+                values = [int(x) for x in line.split()[1:]]
+                idle_all = values[3] + values[4]
+                total = sum(values)
+                return idle_all, total
+    raise RuntimeError("Не вдалося знайти рядок 'cpu ' у /proc/stat")
+
+
+def get_cpu_usage(interval: float = 0.2):
+    idle_1, total_1 = __read_cpu_times()
+    time.sleep(interval)
+    idle_2, total_2 = __read_cpu_times()
+
+    total_delta = total_2 - total_1
+    idle_delta = idle_2 - idle_1
+
+    if total_delta > 0:
+        used_pct = ((total_delta - idle_delta) / total_delta) * 100
+    else:
+        used_pct = 0.0
+
+    return {"used_pct": round(used_pct, 1)}
+
 if __name__ == "__main__":
     print(get_memory_info())
     print(get_disk_usage("/"))
     print(check_host())
+    print(get_cpu_usage())
