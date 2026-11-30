@@ -31,5 +31,27 @@ def get_memory_info():
                 "used_pct": round(used_pct, 1),
         }
 
+def get_disk_usage(path: str = "/"):
+    total, used, free = shutil.disk_usage(path)
+    gb = 1024 ** 3
+    if total > 0:
+        total_gb = total / gb
+        used_gb = used / gb
+        free_gb = free / gb
+        used_pct = (used_gb / total_gb) * 100
+    else:
+        total_gb = 0
+        used_gb = 0
+        free_gb = 0
+        used_pct = 0
+
+    return{
+        "total_gb": round(total_gb, 1),
+        "used_gb": round(used_gb, 1),
+        "free_gb": round(free_gb, 1),
+        "used_pct": round(used_pct, 1),
+    }
+
 if __name__ == "__main__":
     print(get_memory_info())
+    print(get_disk_usage("/"))
